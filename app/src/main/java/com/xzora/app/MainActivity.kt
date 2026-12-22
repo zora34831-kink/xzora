@@ -92,7 +92,8 @@ private fun XzoraParent() {
                         }
                     }
                 }
-                UpdateCard()\n                Spacer(Modifier.weight(1f))
+                UpdateCard()
+                Spacer(Modifier.weight(1f))
                 Text("XZORA • Kontrol keluarga yang transparan", color = Color(0xFF8A9AA5), fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 14.dp))
             }
         }
