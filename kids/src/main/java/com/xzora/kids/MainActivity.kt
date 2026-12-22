@@ -1,15 +1,11 @@
 package com.xzora.kids
 
-import android.content.Context
 import android.os.Bundle
+import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,81 +15,51 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Blue = Color(0xFF4169E1)
-private val Navy = Color(0xFF14243A)
-private val Muted = Color(0xFF718096)
+private val Navy = Color(0xFF172B3A)
+private val Blue = Color(0xFF3979A8)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefs = getSharedPreferences("xzora_kids", Context.MODE_PRIVATE)
-        val code = prefs.getString("pair_code", null) ?: (100000..999999).random().toString().also {
-            prefs.edit().putString("pair_code", it).apply()
-        }
-        setContent { KidsHome(code) }
+        setContent { KidsSetup(Build.MODEL ?: "Android") }
     }
 }
 
 @Composable
-private fun KidsHome(pairingCode: String) {
-    var deviceName by remember { mutableStateOf("Perangkat saya") }
-    var shareStatus by remember { mutableStateOf(false) }
-    var shareLocation by remember { mutableStateOf(false) }
-    var allowNotices by remember { mutableStateOf(true) }
-    MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Color(0xFFF3F6FC), surface = Color.White)) {
-        Scaffold(containerColor = Color(0xFFF3F6FC)) { padding ->
-            Column(Modifier.fillMaxSize().padding(padding).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(44.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Shield, contentDescription = null, tint = Blue)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text("XZORA KIDS", color = Blue, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.5.sp)
-                        Text("Pendamping keluarga", color = Muted, fontSize = 12.sp)
-                    }
-                }
-                Text("Perangkat tetap milikmu.", color = Navy, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("Kamu bisa melihat data apa yang dibagikan dan mengubah izin di bawah ini.", color = Muted, fontSize = 14.sp)
-                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Navy)) {
-                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        Text("KODE PEMASANGAN", color = Color(0xFFB9C9E8), fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                        Text(pairingCode, color = Color.White, fontSize = 36.sp, fontWeight = FontWeight.Bold, letterSpacing = 5.sp)
-                        Text("Berikan kode ini kepada orang tua untuk meminta pemasangan.", color = Color(0xFFD7E0F2), fontSize = 12.sp)
-                    }
-                }
+private fun KidsSetup(model: String) {
+    var deviceName by remember { mutableStateOf("") }
+    var familyCode by remember { mutableStateOf("") }
+    var consent by remember { mutableStateOf(false) }
+    var sent by remember { mutableStateOf(false) }
+    MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Color(0xFFF3F7FA))) {
+        Surface(Modifier.fillMaxSize(), color = Color(0xFFF3F7FA)) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Spacer(Modifier.height(18.dp))
+                Text("XZORA Kids", color = Navy, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                Text("Pendamping perangkat keluarga", color = Color.Gray)
                 Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Pengaturan berbagi", color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        OutlinedTextField(value = deviceName, onValueChange = { deviceName = it.take(24) },
-                            label = { Text("Nama perangkat") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        HorizontalDivider()
-                        SettingRow("Bagikan status perangkat", "Status koneksi dan baterai setelah tersambung.", shareStatus) { shareStatus = it }
-                        SettingRow("Bagikan lokasi", "Lokasi hanya dibagikan setelah izin Android diberikan.", shareLocation) { shareLocation = it }
-                        SettingRow("Tampilkan pesan keluarga", "Pesan orang tua tampil sebagai pemberitahuan.", allowNotices) { allowNotices = it }
+                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Pendaftaran perangkat", color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                        OutlinedTextField(value = deviceName, onValueChange = { deviceName = it }, label = { Text("Nama perangkat") }, placeholder = { Text("Contoh: HP Anak") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = familyCode, onValueChange = { familyCode = it }, label = { Text("Kode keluarga dari orang tua") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                        Text("Model terdeteksi: $model", color = Color.Gray, fontSize = 12.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(checked = consent, onCheckedChange = { consent = it })
+                            Text("Saya memahami perangkat ini akan terhubung ke akun keluarga dan status koneksi ditampilkan.", fontSize = 12.sp, color = Navy)
+                        }
+                        Button(onClick = { sent = true }, enabled = deviceName.isNotBlank() && familyCode.isNotBlank() && consent, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
+                            Text("Ajukan pemasangan")
+                        }
                     }
                 }
-                Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF0FF))) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
-                        Icon(Icons.Rounded.Info, contentDescription = null, tint = Blue)
-                        Spacer(Modifier.width(10.dp))
-                        Text("Server belum terhubung. Pilihan di atas masih bersifat lokal dan belum mengirim data ke siapa pun.", color = Navy, fontSize = 12.sp)
+                if (sent) {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F1F8)), shape = RoundedCornerShape(18.dp)) {
+                        Text("Permintaan disiapkan. Sinkronisasi belum aktif sampai Firebase Authentication, aturan database, dan persetujuan perangkat keluarga dikonfigurasi.", color = Navy, modifier = Modifier.padding(16.dp), fontSize = 13.sp)
                     }
                 }
                 Spacer(Modifier.weight(1f))
-                Text("XZORA Kids • Status pengawasan selalu terlihat", color = Muted, fontSize = 11.sp)
+                Text("Aplikasi ini tidak menyembunyikan dirinya dan tidak menghalangi pemilik perangkat untuk menghapusnya.", color = Color.Gray, fontSize = 11.sp)
             }
         }
-    }
-}
-
-@Composable
-private fun SettingRow(title: String, detail: String, checked: Boolean, onChecked: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(title, color = Navy, fontWeight = FontWeight.SemiBold)
-            Text(detail, color = Muted, fontSize = 11.sp)
-        }
-        Switch(checked = checked, onCheckedChange = onChecked)
     }
 }

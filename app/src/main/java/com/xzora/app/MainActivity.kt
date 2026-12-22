@@ -6,10 +6,12 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.*
+import androidx.compose.material.icons.outlined.Devices
+import androidx.compose.material.icons.outlined.BatteryFull
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,159 +21,87 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Navy = Color(0xFF14243A)
-private val Blue = Color(0xFF4169E1)
-private val Canvas = Color(0xFFF3F6FC)
-private val Muted = Color(0xFF718096)
+private val Ink = Color(0xFF172B3A)
+private val Blue = Color(0xFF3979A8)
+private val Canvas = Color(0xFFF3F7FA)
+
+data class ChildDevice(val name: String, val model: String, val status: String, val battery: String)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { XzoraApp() }
+        setContent { XzoraParent() }
     }
 }
 
 @Composable
-private fun XzoraApp() {
-    var page by remember { mutableStateOf("Beranda") }
-    var pairingCode by remember { mutableStateOf("") }
-    var showPairInfo by remember { mutableStateOf(false) }
+private fun XzoraParent() {
+    var selected by remember { mutableStateOf<ChildDevice?>(null) }
+    var showPair by remember { mutableStateOf(false) }
+    val devices = remember { mutableStateListOf<ChildDevice>() }
     MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Canvas, surface = Color.White)) {
-        Scaffold(containerColor = Canvas, bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                listOf("Beranda", "Perangkat", "Aktivitas", "Pengaturan").forEach { item ->
-                    val icon = when(item) {
-                        "Beranda" -> Icons.Rounded.Home
-                        "Perangkat" -> Icons.Rounded.Devices
-                        "Aktivitas" -> Icons.Rounded.History
-                        else -> Icons.Rounded.Settings
+        Surface(Modifier.fillMaxSize(), color = Canvas) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
+                Spacer(Modifier.height(18.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("XZORA", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                        Text("Family control", color = Color(0xFF718391), fontSize = 13.sp)
                     }
-                    NavigationBarItem(selected = page == item, onClick = { page = item },
-                        icon = { Icon(icon, contentDescription = item) }, label = { Text(item, fontSize = 10.sp) })
+                    IconButton(onClick = { showPair = true }) { Icon(Icons.Outlined.Settings, "Pengaturan", tint = Ink) }
                 }
-            }
-        }) { padding ->
-            LazyColumn(Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                item {
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            Text("XZORA", color = Blue, fontWeight = FontWeight.ExtraBold, letterSpacing = 2.sp)
-                            Text(when(page) {
-                                "Perangkat" -> "Perangkat keluarga"
-                                "Aktivitas" -> "Riwayat aktivitas"
-                                "Pengaturan" -> "Pengaturan"
-                                else -> "Ruang aman keluarga"
-                            }, color = Navy, fontSize = 27.sp, fontWeight = FontWeight.Bold)
-                        }
-                        Box(Modifier.size(44.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.Shield, contentDescription = "XZORA", tint = Blue)
+                Spacer(Modifier.height(22.dp))
+                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Ink)) {
+                    Column(Modifier.fillMaxWidth().padding(20.dp)) {
+                        Text("PERANGKAT KELUARGA", color = Color(0xFFB8D2E2), fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(8.dp))
+                        Text(devices.size.toString(), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold)
+                        Text("Perangkat terhubung", color = Color(0xFFD0DCE4), fontSize = 13.sp)
+                        Spacer(Modifier.height(16.dp))
+                        Button(onClick = { showPair = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF77B5D8)), shape = RoundedCornerShape(14.dp)) {
+                            Text("Hubungkan perangkat", color = Ink)
                         }
                     }
                 }
-                when(page) {
-                    "Beranda" -> {
-                        item {
-                            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Navy)) {
-                                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                                    Text("STATUS KELUARGA", color = Color(0xFFB9C9E8), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    Text("Belum ada perangkat terhubung", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                                    Text("Pasangkan XZORA Kids untuk mulai berbagi status perangkat secara terbuka.", color = Color(0xFFD7E0F2), fontSize = 13.sp)
-                                    Button(onClick = { page = "Perangkat" }, colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Navy)) {
-                                        Text("Pasangkan perangkat")
-                                    }
-                                }
-                            }
-                        }
-                        item { Text("Akses cepat", color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp) }
-                        item {
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                QuickTile("Lokasi", Icons.Rounded.LocationOn, Modifier.weight(1f)) { page = "Perangkat" }
-                                QuickTile("Pesan", Icons.Rounded.Message, Modifier.weight(1f)) { page = "Perangkat" }
-                                QuickTile("Riwayat", Icons.Rounded.History, Modifier.weight(1f)) { page = "Aktivitas" }
-                            }
-                        }
-                        item {
-                            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                    Text("Mode kehilangan", color = Navy, fontWeight = FontWeight.Bold, fontSize = 17.sp)
-                                    Text("Penanda perangkat hilang akan menjadi pemberitahuan yang terlihat dan tidak menonaktifkan panggilan darurat.", color = Muted, fontSize = 13.sp)
-                                    OutlinedButton(onClick = { page = "Perangkat" }, enabled = false) { Text("Perlu perangkat terhubung") }
-                                }
-                            }
+                Spacer(Modifier.height(24.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Perangkat", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("Semua", color = Blue, fontSize = 13.sp)
+                }
+                Spacer(Modifier.height(12.dp))
+                if (devices.isEmpty()) {
+                    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                        Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Outlined.Devices, null, tint = Blue, modifier = Modifier.size(34.dp))
+                            Spacer(Modifier.height(10.dp))
+                            Text("Belum ada perangkat", color = Ink, fontWeight = FontWeight.SemiBold)
+                            Text("Perangkat akan muncul setelah XZORA Kids dipasangkan dan disetujui.", color = Color.Gray, fontSize = 12.sp)
                         }
                     }
-                    "Perangkat" -> {
-                        item {
-                            Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text("Hubungkan XZORA Kids", color = Navy, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-                                    Text("Buka XZORA Kids di perangkat yang ingin dipasangkan, lalu masukkan kode yang terlihat di sana.", color = Muted, fontSize = 13.sp)
-                                    OutlinedTextField(value = pairingCode, onValueChange = { pairingCode = it.filter(Char::isDigit).take(6) },
-                                        label = { Text("Kode 6 angka") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                                    Button(onClick = { showPairInfo = true }, enabled = pairingCode.length == 6, modifier = Modifier.fillMaxWidth()) {
-                                        Text("Periksa kode pemasangan")
-                                    }
-                                    Text("Pemasangan online belum aktif: server keluarga belum dikonfigurasi.", color = Color(0xFF9A641A), fontSize = 12.sp)
+                } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(devices) { d ->
+                        Card(onClick = { selected = d }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.Devices, null, tint = Blue, modifier = Modifier.size(28.dp))
+                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                                    Text(d.name, color = Ink, fontWeight = FontWeight.Bold)
+                                    Text(d.model + " • " + d.status, color = Color.Gray, fontSize = 12.sp)
                                 }
-                            }
-                        }
-                        item {
-                            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                                Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(Icons.Rounded.PhoneAndroid, tint = Blue, contentDescription = null)
-                                        Spacer(Modifier.width(10.dp))
-                                        Text("Belum ada perangkat", color = Navy, fontWeight = FontWeight.Bold)
-                                    }
-                                    Text("Perangkat akan muncul setelah kode diverifikasi oleh layanan pemasangan.", color = Muted, fontSize = 13.sp)
-                                }
-                            }
-                        }
-                    }
-                    "Aktivitas" -> {
-                        item {
-                            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Icon(Icons.Rounded.History, tint = Blue, contentDescription = null)
-                                    Text("Belum ada aktivitas", color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                    Text("Riwayat lokasi, status baterai, dan perubahan pengaturan tampil setelah perangkat terhubung dan menyetujui berbagi data.", color = Muted, fontSize = 13.sp)
-                                }
-                            }
-                        }
-                    }
-                    else -> {
-                        item {
-                            Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                                Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Text("Privasi dan keamanan", color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                    Text("XZORA menampilkan indikator pengawasan pada perangkat anak. Kamera dan mikrofon tidak direkam dari jarak jauh.", color = Muted, fontSize = 13.sp)
-                                    HorizontalDivider()
-                                    Text("Kontrol perangkat", color = Navy, fontWeight = FontWeight.SemiBold)
-                                    Text("Tidak ada penguncian paksa yang menutup akses darurat, pengaturan keamanan sistem, atau kemampuan pemilik perangkat untuk menghentikan pengawasan.", color = Muted, fontSize = 13.sp)
-                                    Text("Versi 1.0.0 • XZORA", color = Muted, fontSize = 12.sp)
-                                }
+                                Text(d.battery, color = Ink, fontSize = 12.sp)
                             }
                         }
                     }
                 }
+                Spacer(Modifier.weight(1f))
+                Text("XZORA • Kontrol keluarga yang transparan", color = Color(0xFF8A9AA5), fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 14.dp))
             }
         }
-        if(showPairInfo) AlertDialog(onDismissRequest = { showPairInfo = false },
-            title = { Text("Layanan belum disiapkan") },
-            text = { Text("Kode sudah terisi, tetapi verifikasi lintas perangkat memerlukan URL dan aturan keamanan Firebase. Belum ada perangkat yang dipasangkan.") },
-            confirmButton = { TextButton(onClick = { showPairInfo = false }) { Text("Mengerti") } })
-    }
-}
-
-@Composable
-private fun QuickTile(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-        Column(Modifier.padding(vertical = 16.dp, horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(icon, contentDescription = null, tint = Blue)
-            Text(label, color = Navy, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-        }
+        if (showPair) AlertDialog(
+            onDismissRequest = { showPair = false },
+            title = { Text("Hubungkan XZORA Kids") },
+            text = { Text("Untuk keamanan, perangkat harus dipasangkan melalui persetujuan di aplikasi Kids. Daftar perangkat otomatis tampil setelah proses pairing dan sinkronisasi Firebase diaktifkan.") },
+            confirmButton = { TextButton(onClick = { showPair = false }) { Text("Mengerti") } }
+        )
+        selected?.let { d -> AlertDialog(onDismissRequest = { selected = null }, title = { Text(d.name) }, text = { Text("Model: ${d.model}\nStatus: ${d.status}\nBaterai: ${d.battery}\n\nKontrol jarak jauh akan tersedia setelah koneksi Firebase dan izin perangkat dikonfigurasi.") }, confirmButton = { TextButton(onClick = { selected = null }) { Text("Tutup") } }) }
     }
 }
