@@ -110,6 +110,7 @@ private fun KidsSetup(model: String) {
                         )
                     }
                 }
+                RemoteUpdateBanner()
                 UpdateCard()
                 Spacer(Modifier.height(8.dp))
                 Text(
