@@ -2,8 +2,13 @@ package com.xzora.kids
 
 import android.app.Activity
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -13,6 +18,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+private val UpdatePaper = Color(0xFFF3F7FA)
+private val UpdateInk = Color(0xFF172B3A)
+private val UpdateAccent = Color(0xFF3979A8)
+private val UpdateMuted = Color(0xFF647786)
 
 @Composable
 fun UpdateCard() {
@@ -33,9 +43,7 @@ fun UpdateCard() {
                         message = if (it == null) "XZORA sudah menggunakan versi terbaru." else "Versi ${it.version} tersedia."
                         showPopup = it != null
                     },
-                    onFailure = {
-                        message = "Tidak dapat memeriksa pembaruan. Periksa koneksi internet."
-                    }
+                    onFailure = { message = "Tidak dapat memeriksa pembaruan. Periksa koneksi internet." }
                 )
             }
         }
@@ -44,19 +52,17 @@ fun UpdateCard() {
     LaunchedEffect(Unit) { check() }
 
     Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(2.dp, UpdateInk),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Pembaruan XZORA", fontWeight = FontWeight.SemiBold)
-                Text(message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("PEMBARUAN XZORA", color = UpdateInk, fontWeight = FontWeight.Black, fontSize = 12.sp)
+                Text(message, color = UpdateMuted, style = MaterialTheme.typography.bodySmall)
             }
             TextButton(onClick = { check() }, enabled = !busy) {
-                Text(if (busy) "Memeriksa…" else "Periksa")
+                Text(if (busy) "MEMERIKSA…" else "PERIKSA", color = UpdateInk, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -65,38 +71,56 @@ fun UpdateCard() {
     if (showPopup && item != null) {
         AlertDialog(
             onDismissRequest = { showPopup = false },
-            containerColor = Color(0xFF18283D),
+            shape = RoundedCornerShape(8.dp),
+            containerColor = UpdatePaper,
+            titleContentColor = UpdateInk,
+            textContentColor = UpdateInk,
             title = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Text("XZORA", color = Color.White, fontSize = 25.sp, fontWeight = FontWeight.Bold)
-                    Text("PEMBARUAN TERSEDIA", color = Color(0xFF9FC9FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Text("Versi ${item.version}", color = Color(0xFFD7E4F4), fontSize = 13.sp)
+                Column(Modifier.fillMaxWidth().border(BorderStroke(2.dp, UpdateInk))) {
+                    Column(
+                        Modifier.fillMaxWidth().background(UpdateAccent).padding(horizontal = 14.dp, vertical = 13.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text("XZORA", color = UpdateInk, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                        Text("PEMBARUAN TERSEDIA", color = UpdateInk, fontSize = 11.sp, fontWeight = FontWeight.Black)
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().background(Color.White).padding(10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("VERSI TERBARU", color = UpdateMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                        Text(item.version, color = UpdateInk, fontSize = 13.sp, fontWeight = FontWeight.Black)
+                    }
                 }
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Yang baru di versi ini", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Column(
+                    Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Text("YANG BARU", color = UpdateInk, fontSize = 12.sp, fontWeight = FontWeight.Black)
+                    Column(
+                        Modifier.fillMaxWidth().background(Color.White).border(BorderStroke(1.5.dp, UpdateInk)).padding(11.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text("• Informasi pembaruan XZORA Kids dibuat lebih jelas.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("• Tampilan popup pembaruan dirapikan agar nyaman dibaca.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("• Proses unduh APK dan pengaturan izin pemasangan dirapikan.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("• Perbaikan kecil pada stabilitas aplikasi.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
+                    }
                     Text(
-                        item.notes.ifBlank { "Peningkatan performa dan perbaikan aplikasi." },
-                        color = Color(0xFFD0DCEC),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Text(
-                        "Tekan Izinkan Pembaruan untuk membuka pengaturan izin instalasi Android.",
-                        color = Color(0xFF9EADC2),
-                        style = MaterialTheme.typography.labelSmall
+                        "Untuk memasang pembaruan, izinkan XZORA memasang aplikasi melalui pengaturan Android. Setelah unduhan selesai, buka kembali popup ini untuk melanjutkan.",
+                        color = UpdateMuted, fontSize = 10.sp, lineHeight = 14.sp
                     )
                 }
             },
             confirmButton = {
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().padding(top = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(9.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(
                         onClick = {
@@ -104,11 +128,10 @@ fun UpdateCard() {
                             if (info != null) Toast.makeText(context, info, Toast.LENGTH_LONG).show()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
-                    ) {
-                        Text("Izinkan Pembaruan")
-                    }
+                        shape = RoundedCornerShape(6.dp),
+                        border = BorderStroke(2.dp, UpdateInk),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = UpdateInk)
+                    ) { Text("IZINKAN PEMBARUAN", fontWeight = FontWeight.Black, fontSize = 11.sp) }
                     Button(
                         onClick = {
                             val result = InAppUpdater.installDownloaded(context, item.version)
@@ -119,11 +142,7 @@ fun UpdateCard() {
                                     result.startsWith("Unduhan gagal") -> {
                                     try {
                                         InAppUpdater.download(context, item)
-                                        Toast.makeText(
-                                            context,
-                                            "Unduhan dimulai. Setelah selesai, tekan Unduh lagi untuk melanjutkan pemasangan.",
-                                            Toast.LENGTH_LONG
-                                        ).show()
+                                        Toast.makeText(context, "Unduhan dimulai. Setelah selesai, tekan Unduh lagi untuk melanjutkan pemasangan.", Toast.LENGTH_LONG).show()
                                     } catch (e: Exception) {
                                         Toast.makeText(context, "Gagal mengunduh: ${e.message}", Toast.LENGTH_LONG).show()
                                     }
@@ -132,16 +151,11 @@ fun UpdateCard() {
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3478E5))
-                    ) {
-                        Text("Unduh", color = Color.White, fontWeight = FontWeight.Bold)
-                    }
-                    TextButton(
-                        onClick = { showPopup = false },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text("Tutup", color = Color(0xFFB7C6D9))
+                        shape = RoundedCornerShape(6.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = UpdateAccent, contentColor = UpdateInk)
+                    ) { Text("UNDUH", fontWeight = FontWeight.Black, fontSize = 12.sp) }
+                    TextButton(onClick = { showPopup = false }, modifier = Modifier.fillMaxWidth()) {
+                        Text("TUTUP", color = UpdateMuted, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                     }
                 }
             },
