@@ -105,15 +105,15 @@ fun UpdateCard() {
                         Modifier.fillMaxWidth().background(Color.White).border(BorderStroke(1.5.dp, UpdateInk)).padding(11.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("• Tampilan XZORA Control diperbarui dengan gaya khas XZORA.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
-                        Text("• Panel perangkat dan menu kontrol ditata lebih rapi.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
-                        Text("• Popup pembaruan dibuat lebih jelas dan mudah digunakan.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
-                        Text("• Proses unduh APK dan pengaturan izin pemasangan dirapikan.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
-                        Text("• Perbaikan kecil pada stabilitas aplikasi.", color = UpdateInk, fontSize = 11.sp, lineHeight = 16.sp)
+                        Text("• Tampilan XZORA Control diperbarui dengan gaya khas XZORA.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
+                        Text("• Panel perangkat dan menu kontrol ditata lebih rapi.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
+                        Text("• Popup pembaruan dibuat lebih jelas dan mudah digunakan.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
+                        Text("• Proses unduh APK dan pengaturan izin pemasangan dirapikan.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
+                        Text("• Perbaikan kecil pada stabilitas aplikasi.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
                     }
                     Text(
                         "Untuk memasang pembaruan, izinkan XZORA memasang aplikasi melalui pengaturan Android. Setelah unduhan selesai, buka kembali popup ini untuk melanjutkan.",
-                        color = UpdateMuted, fontSize = 10.sp, lineHeight = 14.sp
+                        color = UpdateMuted, fontSize = 10.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 14.sp)
                     )
                 }
             },
