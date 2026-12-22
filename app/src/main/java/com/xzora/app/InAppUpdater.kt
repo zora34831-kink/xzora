@@ -39,6 +39,7 @@ object InAppUpdater {
                 connection.disconnect()
                 val tag = json.optString("tag_name").removePrefix("v")
                 val notes = json.optString("body", "Pembaruan XZORA tersedia.")
+                val remoteBuild = Regex("(?m)^Build number:\\s*(\\d+)").find(notes)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
                 val assets = json.getJSONArray("assets")
                 val wanted = if (context.packageName == "com.xzora.kids") "xzora-kids.apk" else "xzora-app.apk"
                 var assetUrl: String? = null
@@ -49,7 +50,8 @@ object InAppUpdater {
                 if (assetUrl.isNullOrBlank()) error("File $wanted belum tersedia pada rilis terbaru.")
                 @Suppress("DEPRECATION")
                 val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
-                callback(Result.success(if (isNewer(tag, current)) ReleaseInfo(tag, notes, assetUrl!!) else null))
+                val hasUpdate = isNewer(tag, current) || remoteBuild > BuildConfig.BUILD_NUMBER
+                callback(Result.success(if (hasUpdate) ReleaseInfo(tag, notes, assetUrl!!) else null))
             } catch (e: Exception) {
                 callback(Result.failure(e))
             }
