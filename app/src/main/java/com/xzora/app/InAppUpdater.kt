@@ -51,7 +51,7 @@ object InAppUpdater {
                 @Suppress("DEPRECATION")
                 val current = context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
                 val hasUpdate = isNewer(tag, current) || remoteBuild > BuildConfig.BUILD_NUMBER
-                callback(Result.success(if (hasUpdate) ReleaseInfo(tag, notes, assetUrl!!) else null))
+                callback(Result.success(if (hasUpdate) ReleaseInfo(tag.replace("-alpha", " Alpha"), notes, assetUrl!!) else null))
             } catch (e: Exception) {
                 callback(Result.failure(e))
             }
