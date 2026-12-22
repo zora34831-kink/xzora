@@ -7,7 +7,20 @@ plugins {
 android {
  namespace = "com.xzora.kids"
  compileSdk = 35
- defaultConfig { applicationId = "com.xzora.kids"; minSdk = 23; targetSdk = 35; versionCode = providers.gradleProperty("appVersion").orElse("1.0.0").get().split(".").let { (it.getOrNull(0)?.toIntOrNull() ?: 1) * 1000000 + (it.getOrNull(1)?.toIntOrNull() ?: 0) * 1000 + (it.getOrNull(2)?.toIntOrNull() ?: 0) }; versionName = providers.gradleProperty("appVersion").orElse("1.0.0").get() }
+ defaultConfig {
+  applicationId = "com.xzora.kids"
+  minSdk = 23
+  targetSdk = 35
+  val appVersion = providers.gradleProperty("appVersion").orElse("1.0.0").get()
+  val buildNumber = providers.gradleProperty("buildNumber").orElse("0").get().toIntOrNull() ?: 0
+  val versionParts = appVersion.split(".")
+  val baseVersionCode = (versionParts.getOrNull(0)?.toIntOrNull() ?: 1) * 1000000 +
+      (versionParts.getOrNull(1)?.toIntOrNull() ?: 0) * 1000 +
+      (versionParts.getOrNull(2)?.toIntOrNull() ?: 0)
+  versionCode = baseVersionCode + buildNumber * 1000
+  versionName = appVersion
+  buildConfigField("long", "BUILD_NUMBER", "${buildNumber}L")
+ }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = "17" }
  buildFeatures { compose = true; buildConfig = true }
@@ -21,4 +34,5 @@ dependencies {
  implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
  implementation("com.google.firebase:firebase-auth")
  implementation("com.google.firebase:firebase-database")
+ implementation("com.google.firebase:firebase-config")
 }
