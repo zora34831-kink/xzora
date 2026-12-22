@@ -3,106 +3,190 @@ package com.xzora.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.BatteryFull
-import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.foundation.shape.RectangleShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Ink = Color(0xFF172B3A)
-private val Blue = Color(0xFF3979A8)
-private val Canvas = Color(0xFFF3F7FA)
+private val Paper = Color(0xFFF3EEE6)
+private val Black = Color(0xFF111111)
+private val Yellow = Color(0xFFFFD500)
+private val Muted = Color(0xFF77716A)
+private val Pink = Color(0xFFFF77A8)
+private val BlueTile = Color(0xFF6597F4)
+private val Green = Color(0xFF18C99B)
+private val Orange = Color(0xFFFF9D18)
 
-data class ChildDevice(val name: String, val model: String, val status: String, val battery: String)
+private enum class Panel(val heading: String) {
+    FLASH("SENTER"),
+    SCREEN("LOCK LAYAR"),
+    APPS("PILIH APLIKASI"),
+    LOCK_V2("LOCK V2 (BETA)"),
+    CAMERA("KAMERA"),
+    ACTIVITY("AKTIVITAS"),
+    SETTINGS("PENGATURAN")
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { XzoraParent() }
+        setContent { XzoraControl() }
     }
 }
 
 @Composable
-private fun XzoraParent() {
-    var selected by remember { mutableStateOf<ChildDevice?>(null) }
-    var showPair by remember { mutableStateOf(false) }
-    val devices = remember { mutableStateListOf<ChildDevice>() }
-    MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Canvas, surface = Color.White)) {
-        Surface(Modifier.fillMaxSize(), color = Canvas) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().padding(horizontal = 20.dp)) {
-                Spacer(Modifier.height(18.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("XZORA", color = Ink, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                        Text("Family control", color = Color(0xFF718391), fontSize = 13.sp)
+private fun XzoraControl() {
+    var panel by remember { mutableStateOf<Panel?>(null) }
+    var selectedDevice by remember { mutableStateOf("BELUM ADA PERANGKAT") }
+    var flashlight by remember { mutableStateOf(false) }
+    var flashAlert by remember { mutableStateOf(false) }
+    var lockEnabled by remember { mutableStateOf(false) }
+    var lockV2Enabled by remember { mutableStateOf(false) }
+    var cameraMode by remember { mutableStateOf("BELUM TERHUBUNG") }
+
+    MaterialTheme(colorScheme = lightColorScheme(primary = Yellow, background = Paper, surface = Paper)) {
+        Surface(Modifier.fillMaxSize(), color = Paper) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    RetroButton("←", Modifier.size(34.dp), onClick = {}) 
+                    Box(Modifier.weight(1f).height(36.dp).background(Yellow).borderRetro().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(selectedDevice, color = Black, fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
                     }
-                    IconButton(onClick = { showPair = true }) { Icon(Icons.Outlined.Settings, "Pengaturan", tint = Ink) }
+                    RetroButton("⋮", Modifier.size(34.dp), onClick = { panel = Panel.SETTINGS })
                 }
-                Spacer(Modifier.height(22.dp))
-                Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Ink)) {
-                    Column(Modifier.fillMaxWidth().padding(20.dp)) {
-                        Text("PERANGKAT KELUARGA", color = Color(0xFFB8D2E2), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.height(8.dp))
-                        Text(devices.size.toString(), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold)
-                        Text("Perangkat terhubung", color = Color(0xFFD0DCE4), fontSize = 13.sp)
-                        Spacer(Modifier.height(16.dp))
-                        Button(onClick = { showPair = true }, colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF77B5D8)), shape = RoundedCornerShape(14.dp)) {
-                            Text("Hubungkan perangkat", color = Ink)
-                        }
+
+                Column(Modifier.fillMaxWidth().background(Color.White).borderRetro().padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("▣  STATUS PERANGKAT", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("Perangkat belum terhubung", color = Black, fontSize = 11.sp)
+                    Text("BATERAI  --", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Box(Modifier.fillMaxWidth().height(9.dp).borderRetro().padding(1.dp)) {
+                        Box(Modifier.fillMaxWidth(0.02f).fillMaxHeight().background(Green))
                     }
+                    Text("!  Instal XZORA Kids dan setujui koneksi perangkat untuk memulai.", color = Color(0xFFD52C57), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
-                Spacer(Modifier.height(24.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Perangkat", color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    Text("Semua", color = Blue, fontSize = 13.sp)
+
+                Text("▦  PILIH MENU", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MenuTile("♜", "SENTER", Yellow, Modifier.weight(1f)) { panel = Panel.FLASH }
+                    MenuTile("♙", "LOCK LAYAR", Pink, Modifier.weight(1f)) { panel = Panel.SCREEN }
                 }
-                Spacer(Modifier.height(12.dp))
-                if (devices.isEmpty()) {
-                    Card(shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                        Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Outlined.Devices, null, tint = Blue, modifier = Modifier.size(34.dp))
-                            Spacer(Modifier.height(10.dp))
-                            Text("Belum ada perangkat", color = Ink, fontWeight = FontWeight.SemiBold)
-                            Text("Perangkat akan muncul setelah XZORA Kids dipasangkan dan disetujui.", color = Color.Gray, fontSize = 12.sp)
-                        }
-                    }
-                } else LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(devices) { d ->
-                        Card(onClick = { selected = d }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.Devices, null, tint = Blue, modifier = Modifier.size(28.dp))
-                                Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                                    Text(d.name, color = Ink, fontWeight = FontWeight.Bold)
-                                    Text(d.model + " • " + d.status, color = Color.Gray, fontSize = 12.sp)
-                                }
-                                Text(d.battery, color = Ink, fontSize = 12.sp)
-                            }
-                        }
-                    }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MenuTile("▦", "LOCK APP", BlueTile, Modifier.weight(1f)) { panel = Panel.APPS }
+                    MenuTile("◇", "LOCK V2 (BETA)", Green, Modifier.weight(1f)) { panel = Panel.LOCK_V2 }
                 }
+                MenuTile("▣", "KAMERA", Orange, Modifier.fillMaxWidth()) { panel = Panel.CAMERA }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MenuTile("▤", "AKTIVITAS", Color(0xFFE7E0D5), Modifier.weight(1f)) { panel = Panel.ACTIVITY }
+                    MenuTile("⚙", "PENGATURAN", Color(0xFFE7E0D5), Modifier.weight(1f)) { panel = Panel.SETTINGS }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("XZORA CONTROL", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
                 UpdateCard()
-                Spacer(Modifier.weight(1f))
-                Text("XZORA • Kontrol keluarga yang transparan", color = Color(0xFF8A9AA5), fontSize = 11.sp, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 14.dp))
             }
         }
-        if (showPair) AlertDialog(
-            onDismissRequest = { showPair = false },
-            title = { Text("Hubungkan XZORA Kids") },
-            text = { Text("Untuk keamanan, perangkat harus dipasangkan melalui persetujuan di aplikasi Kids. Daftar perangkat otomatis tampil setelah proses pairing dan sinkronisasi Firebase diaktifkan.") },
-            confirmButton = { TextButton(onClick = { showPair = false }) { Text("Mengerti") } }
-        )
-        selected?.let { d -> AlertDialog(onDismissRequest = { selected = null }, title = { Text(d.name) }, text = { Text("Model: ${d.model}\nStatus: ${d.status}\nBaterai: ${d.battery}\n\nKontrol jarak jauh akan tersedia setelah koneksi Firebase dan izin perangkat dikonfigurasi.") }, confirmButton = { TextButton(onClick = { selected = null }) { Text("Tutup") } }) }
+
+        panel?.let { active ->
+            AlertDialog(
+                onDismissRequest = { panel = null },
+                shape = RectangleShape,
+                containerColor = Paper,
+                titleContentColor = Black,
+                textContentColor = Black,
+                title = { Text("▣  ${active.heading}", fontSize = 13.sp, fontWeight = FontWeight.Black) },
+                text = {
+                    Column(Modifier.fillMaxWidth().heightIn(max = 390.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text("PERANGKAT: BELUM TERHUBUNG", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Muted)
+                        when (active) {
+                            Panel.FLASH -> {
+                                RetroSettingRow("FLASH SENTER BIASA", flashlight) { flashlight = it }
+                                RetroSettingRow("FLASHLIGHT KEDIP-KEDIP", flashAlert) { flashAlert = it }
+                            }
+                            Panel.SCREEN -> {
+                                Text("Atur jadwal dan persetujuan kunci layar perangkat.", fontSize = 11.sp)
+                                OutlinedTextField(value = "", onValueChange = {}, enabled = false, label = { Text("JADWAL / WAKTU BELAJAR") }, modifier = Modifier.fillMaxWidth())
+                                RetroSettingRow("AKTIFKAN LOCK LAYAR", lockEnabled) { lockEnabled = it }
+                            }
+                            Panel.APPS -> {
+                                Text("Daftar aplikasi akan dimuat setelah XZORA Kids terhubung dan pemilik perangkat menyetujui akses yang diperlukan.", fontSize = 11.sp)
+                                listOf("PILIH SEMUA APLIKASI", "AUTO CLEANER", "CAPCUT", "CALCULATOR", "CATATAN", "CHATGPT").forEach { RetroSettingRow(it, false, enabled = false) {} }
+                            }
+                            Panel.LOCK_V2 -> {
+                                Text("Pengaturan Lock V2 tersedia setelah perangkat terhubung.", fontSize = 11.sp)
+                                OutlinedTextField(value = "", onValueChange = {}, enabled = false, label = { Text("PESAN / CATATAN") }, modifier = Modifier.fillMaxWidth())
+                                RetroSettingRow("LOCK V2 KE LAYAR ANAK", lockV2Enabled) { lockV2Enabled = it }
+                            }
+                            Panel.CAMERA -> {
+                                Text("Kamera hanya dapat digunakan dengan persetujuan eksplisit dan indikator yang terlihat pada perangkat Kids.", fontSize = 11.sp)
+                                Text("STATUS: $cameraMode", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(onClick = { cameraMode = "MENUNGGU PERSETUJUAN" }, enabled = cameraMode != "MENUNGGU PERSETUJUAN", colors = ButtonDefaults.buttonColors(containerColor = Orange), modifier = Modifier.weight(1f)) { Text("MINTA IZIN", color = Black, fontSize = 10.sp) }
+                                    OutlinedButton(onClick = { cameraMode = "BELUM TERHUBUNG" }, modifier = Modifier.weight(1f)) { Text("BATAL", fontSize = 10.sp) }
+                                }
+                            }
+                            Panel.ACTIVITY -> Text("Riwayat aktivitas akan tampil setelah sinkronisasi perangkat diaktifkan.", fontSize = 11.sp)
+                            Panel.SETTINGS -> {
+                                Text("Perangkat keluarga muncul otomatis setelah masuk ke akun keluarga yang sama dan menyetujui pendaftaran.", fontSize = 11.sp)
+                                Text("Belum ada perangkat yang terdaftar.", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        Text("Kontrol belum dikirim: koneksi perangkat belum aktif.", color = Color(0xFFD52C57), fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = { panel = null }, shape = RectangleShape, colors = ButtonDefaults.buttonColors(containerColor = Color.White), border = BorderStroke(2.dp, Black)) {
+                        Text("←  TUTUP", color = Black, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun Modifier.borderRetro(): Modifier = this.then(Modifier.background(Color.Transparent)).then(Modifier)
+
+@Composable
+private fun RetroButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(modifier.background(Color.White).border(BorderStroke(2.dp, Black)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(label, color = Black, fontSize = 16.sp, fontWeight = FontWeight.Black)
+    }
+}
+
+@Composable
+private fun MenuTile(icon: String, label: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.height(48.dp).background(color).border(BorderStroke(2.dp, Black)).clickable(onClick = onClick).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(icon, color = Black, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Spacer(Modifier.width(7.dp))
+        Text(label, color = Black, fontSize = 9.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun RetroSettingRow(label: String, checked: Boolean, enabled: Boolean = true, onChecked: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(38.dp).background(Color.White).border(BorderStroke(2.dp, Black)).clickable(enabled = enabled) { onChecked(!checked) }.padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = if (enabled) Black else Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onChecked, enabled = enabled)
     }
 }
