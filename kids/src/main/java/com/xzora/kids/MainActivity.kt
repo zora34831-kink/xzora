@@ -57,7 +57,8 @@ private fun KidsSetup(model: String) {
                         Text("Permintaan disiapkan. Sinkronisasi belum aktif sampai Firebase Authentication, aturan database, dan persetujuan perangkat keluarga dikonfigurasi.", color = Navy, modifier = Modifier.padding(16.dp), fontSize = 13.sp)
                     }
                 }
-                UpdateCard()\n                Spacer(Modifier.weight(1f))
+                UpdateCard()
+                Spacer(Modifier.weight(1f))
                 Text("Aplikasi ini tidak menyembunyikan dirinya dan tidak menghalangi pemilik perangkat untuk menghapusnya.", color = Color.Gray, fontSize = 11.sp)
             }
         }
