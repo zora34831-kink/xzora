@@ -9,6 +9,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Devices
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,7 +64,7 @@ private fun KidsSetup(model: String) {
                                 modifier = Modifier.size(52.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text("▣", color = Blue, fontSize = 24.sp)
+                                    Icon(Icons.Filled.Devices, contentDescription = "Perangkat", tint = Blue, modifier = Modifier.size(25.dp))
                                 }
                             }
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -69,7 +72,7 @@ private fun KidsSetup(model: String) {
                                 Text("Nama dan model terdeteksi otomatis", color = Color.Gray, fontSize = 12.sp)
                             }
                             Icon(
-                                imageVector = androidx.compose.material.icons.Icons.Filled.CheckCircle,
+                                imageVector = Icons.Filled.CheckCircle,
                                 contentDescription = "Terdeteksi",
                                 tint = Color(0xFF299B72)
                             )
