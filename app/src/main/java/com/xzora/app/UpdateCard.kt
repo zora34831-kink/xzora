@@ -121,7 +121,7 @@ fun UpdateCard() {
                                         InAppUpdater.download(context, item)
                                         Toast.makeText(
                                             context,
-                                            "Unduhan dimulai. Setelah selesai, tekan Install lagi.",
+                                            "Unduhan dimulai. Setelah selesai, tekan Unduh lagi untuk melanjutkan pemasangan.",
                                             Toast.LENGTH_LONG
                                         ).show()
                                     } catch (e: Exception) {
@@ -135,18 +135,17 @@ fun UpdateCard() {
                         shape = RoundedCornerShape(14.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF3478E5))
                     ) {
-                        Text("Install", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Unduh", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                    TextButton(
+                        onClick = { showPopup = false },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Tutup", color = Color(0xFFB7C6D9))
                     }
                 }
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { showPopup = false },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Tutup", color = Color(0xFFB7C6D9))
-                }
-            }
+            dismissButton = null
         )
     }
 }
