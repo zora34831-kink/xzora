@@ -64,13 +64,13 @@ private fun XzoraControl() {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     RetroButton("←", Modifier.size(34.dp), onClick = {}) 
-                    Box(Modifier.weight(1f).height(36.dp).background(Yellow).borderRetro().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).height(36.dp).background(Yellow).border(BorderStroke(2.dp, Black)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                         Text(selectedDevice, color = Black, fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
                     }
                     RetroButton("⋮", Modifier.size(34.dp), onClick = { panel = Panel.SETTINGS })
                 }
 
-                Column(Modifier.fillMaxWidth().background(Color.White).borderRetro().padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Column(Modifier.fillMaxWidth().background(Color.White).border(BorderStroke(2.dp, Black)).padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("▣  STATUS PERANGKAT", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text("Perangkat belum terhubung", color = Black, fontSize = 11.sp)
                     Text("BATERAI  --", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
@@ -156,9 +156,6 @@ private fun XzoraControl() {
         }
     }
 }
-
-@Composable
-private fun Modifier.borderRetro(): Modifier = this.then(Modifier.background(Color.Transparent)).then(Modifier)
 
 @Composable
 private fun RetroButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
