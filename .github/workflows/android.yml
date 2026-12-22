@@ -23,7 +23,7 @@ jobs:
       - name: Build both APKs
         shell: bash
         run: |
-          gradle -PappVersion="$APP_VERSION" assembleDebug
+          gradle -PappVersion="$APP_VERSION" -PbuildNumber="${{ github.run_number }}" assembleDebug
           mkdir -p release-files
           cp app/build/outputs/apk/debug/app-debug.apk release-files/xzora-app.apk
           cp kids/build/outputs/apk/debug/kids-debug.apk release-files/xzora-kids.apk
@@ -38,7 +38,11 @@ jobs:
         with:
           tag_name: v${{ env.APP_VERSION }}
           target_commitish: main
-          name: XZORA v${{ env.APP_VERSION }}
-          generate_release_notes: true
+          name: XZORA v${{ env.APP_VERSION }} (build ${{ github.run_number }})
+          body: |
+            Build number: ${{ github.run_number }}
+
+            Pembaruan XZORA.
+            Lihat perubahan terbaru pada aplikasi.
           overwrite_files: true
           files: release-files/*.apk
