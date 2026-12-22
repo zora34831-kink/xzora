@@ -30,44 +30,23 @@ private val UpdateMuted = Color(0xFF77716A)
 fun UpdateCard() {
     val context = LocalContext.current
     var release by remember { mutableStateOf<ReleaseInfo?>(null) }
-    var message by remember { mutableStateOf("Memeriksa pembaruan XZORA…") }
-    var busy by remember { mutableStateOf(false) }
     var showPopup by remember { mutableStateOf(false) }
 
     fun check() {
-        busy = true
         InAppUpdater.check(context) { result ->
             (context as? Activity)?.runOnUiThread {
-                busy = false
-                result.fold(
-                    onSuccess = {
-                        release = it
-                        message = if (it == null) "XZORA sudah menggunakan versi terbaru." else "Versi ${it.version} tersedia."
-                        showPopup = it != null
-                    },
-                    onFailure = { message = "Tidak dapat memeriksa pembaruan. Periksa koneksi internet." }
-                )
+                result.onSuccess { available ->
+                    if (available != null) {
+                        release = available
+                        showPopup = true
+                    }
+                }
+                // Gangguan jaringan/server tidak ditampilkan sebagai pesan internet palsu.
             }
         }
     }
 
     LaunchedEffect(Unit) { check() }
-
-    Card(
-        shape = RoundedCornerShape(12.dp),
-        border = BorderStroke(2.dp, UpdateInk),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
-        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("PEMBARUAN XZORA", color = UpdateInk, fontWeight = FontWeight.Black, fontSize = 12.sp)
-                Text(message, color = UpdateMuted, style = MaterialTheme.typography.bodySmall)
-            }
-            TextButton(onClick = { check() }, enabled = !busy) {
-                Text(if (busy) "MEMERIKSA…" else "PERIKSA", color = UpdateInk, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
 
     val item = release
     if (showPopup && item != null) {
