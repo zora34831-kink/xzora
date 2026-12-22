@@ -71,6 +71,8 @@ fun UpdateCard() {
 
     val item = release
     if (showPopup && item != null) {
+        val releaseNotes = item.notes.substringAfter("\n\n", item.notes).lineSequence()
+            .filter { it.isNotBlank() && !it.startsWith("Build number:") }.toList()
         Dialog(
             onDismissRequest = { showPopup = false },
             properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -119,10 +121,10 @@ fun UpdateCard() {
                         .padding(11.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                            Text("• Informasi pembaruan XZORA Kids dibuat lebih jelas.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
-                            Text("• Tampilan popup pembaruan dirapikan agar nyaman dibaca.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
-                            Text("• Proses unduh APK dan pengaturan izin pemasangan dirapikan.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
-                            Text("• Perbaikan kecil pada stabilitas aplikasi.", color = UpdateInk, fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
+                    releaseNotes.forEach { line ->
+                        Text(line, color = UpdateInk, fontSize = 11.sp,
+                            style = androidx.compose.ui.text.TextStyle(lineHeight = 16.sp))
+                    }
                     Text(
                         "Untuk memasang pembaruan, izinkan XZORA memasang aplikasi melalui pengaturan Android. Setelah unduhan selesai, buka kembali popup ini untuk melanjutkan.",
                         color = UpdateMuted, fontSize = 10.sp,
