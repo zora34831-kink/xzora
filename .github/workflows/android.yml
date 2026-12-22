@@ -1,10 +1,11 @@
-name: Android Build
+name: Android Build and Release
 on:
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,11 +19,25 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build both APKs
-        run: gradle assembleDebug
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            gradle -PappVersion="$VERSION" assembleDebug
+          else
+            gradle assembleDebug
+          fi
+          mkdir -p release-files
+          cp app/build/outputs/apk/debug/app-debug.apk release-files/xzora-app.apk
+          cp kids/build/outputs/apk/debug/kids-debug.apk release-files/xzora-kids.apk
       - uses: actions/upload-artifact@v4
         with:
           name: XZORA-APKs
-          path: |
-            app/build/outputs/apk/debug/app-debug.apk
-            kids/build/outputs/apk/debug/kids-debug.apk
+          path: release-files/*.apk
           if-no-files-found: error
+      - name: Publish versioned release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-files/*.apk

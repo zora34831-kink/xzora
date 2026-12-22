@@ -7,10 +7,10 @@ plugins {
 android {
  namespace = "com.xzora.app"
  compileSdk = 35
- defaultConfig { applicationId = "com.xzora.app"; minSdk = 23; targetSdk = 35; versionCode = 1; versionName = "1.0.0" }
+ defaultConfig { applicationId = "com.xzora.app"; minSdk = 23; targetSdk = 35; versionCode = providers.gradleProperty("appVersion").orElse("1.0.0").get().split(".").let { (it.getOrNull(0)?.toIntOrNull() ?: 1) * 1000000 + (it.getOrNull(1)?.toIntOrNull() ?: 0) * 1000 + (it.getOrNull(2)?.toIntOrNull() ?: 0) }; versionName = providers.gradleProperty("appVersion").orElse("1.0.0").get() }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = "17" }
- buildFeatures { compose = true }
+ buildFeatures { compose = true; buildConfig = true }
 }
 dependencies {
  implementation(platform("androidx.compose:compose-bom:2024.12.01"))
