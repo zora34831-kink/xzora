@@ -108,6 +108,7 @@ private fun XzoraControl() {
                 }
                 Spacer(Modifier.height(10.dp))
                 Text("XZORA CONTROL", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
+                RemoteUpdateBanner()
                 UpdateCard()
             }
         }
