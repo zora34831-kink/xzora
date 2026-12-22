@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -27,39 +29,91 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun KidsSetup(model: String) {
-    var deviceName by remember { mutableStateOf("") }
-    var familyCode by remember { mutableStateOf("") }
     var consent by remember { mutableStateOf(false) }
-    var sent by remember { mutableStateOf(false) }
+    var requested by remember { mutableStateOf(false) }
     MaterialTheme(colorScheme = lightColorScheme(primary = Blue, background = Color(0xFFF3F7FA))) {
         Surface(Modifier.fillMaxSize(), color = Color(0xFFF3F7FA)) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Spacer(Modifier.height(18.dp))
-                Text("XZORA Kids", color = Navy, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-                Text("Pendamping perangkat keluarga", color = Color.Gray)
-                Card(shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text("Pendaftaran perangkat", color = Navy, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                        OutlinedTextField(value = deviceName, onValueChange = { deviceName = it }, label = { Text("Nama perangkat") }, placeholder = { Text("Contoh: HP Anak") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = familyCode, onValueChange = { familyCode = it }, label = { Text("Kode keluarga dari orang tua") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                        Text("Model terdeteksi: $model", color = Color.Gray, fontSize = 12.sp)
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = consent, onCheckedChange = { consent = it })
-                            Text("Saya memahami perangkat ini akan terhubung ke akun keluarga dan status koneksi ditampilkan.", fontSize = 12.sp, color = Navy)
+            Column(
+                Modifier.fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Spacer(Modifier.height(8.dp))
+                Text("XZORA Kids", color = Navy, fontSize = 27.sp, fontWeight = FontWeight.Bold)
+                Text("Pendamping perangkat keluarga", color = Color.Gray, fontSize = 14.sp)
+
+                Card(
+                    shape = RoundedCornerShape(22.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Text("Perangkat ini", color = Navy, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Surface(
+                                color = Color(0xFFE5F1F8),
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.size(52.dp)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text("▣", color = Blue, fontSize = 24.sp)
+                                }
+                            }
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(model, color = Navy, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Nama dan model terdeteksi otomatis", color = Color.Gray, fontSize = 12.sp)
+                            }
+                            Icon(
+                                imageVector = androidx.compose.material.icons.Icons.Filled.CheckCircle,
+                                contentDescription = "Terdeteksi",
+                                tint = Color(0xFF299B72)
+                            )
                         }
-                        Button(onClick = { sent = true }, enabled = deviceName.isNotBlank() && familyCode.isNotBlank() && consent, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp)) {
-                            Text("Ajukan pemasangan")
+                        HorizontalDivider(color = Color(0xFFE8EDF0))
+                        Text("Hubungkan ke keluarga", color = Navy, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                        Text(
+                            "Perangkat akan muncul di XZORA Control setelah pemilik perangkat menyetujui permintaan koneksi.",
+                            color = Color(0xFF536574), fontSize = 13.sp, lineHeight = 19.sp
+                        )
+                        Row(verticalAlignment = Alignment.Top) {
+                            Checkbox(checked = consent, onCheckedChange = { consent = it })
+                            Text(
+                                "Saya memahami dan menyetujui perangkat ini ditautkan ke akun keluarga. Status koneksi akan terlihat.",
+                                fontSize = 12.sp, color = Navy, modifier = Modifier.padding(top = 10.dp)
+                            )
+                        }
+                        Button(
+                            onClick = { requested = true },
+                            enabled = consent,
+                            modifier = Modifier.fillMaxWidth().height(50.dp),
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text("Izinkan koneksi perangkat", fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
-                if (sent) {
-                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F1F8)), shape = RoundedCornerShape(18.dp)) {
-                        Text("Permintaan disiapkan. Sinkronisasi belum aktif sampai Firebase Authentication, aturan database, dan persetujuan perangkat keluarga dikonfigurasi.", color = Navy, modifier = Modifier.padding(16.dp), fontSize = 13.sp)
+                if (requested) {
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = Color(0xFFE5F1F8)),
+                        shape = RoundedCornerShape(18.dp)
+                    ) {
+                        Text(
+                            "Permintaan koneksi disiapkan. Persetujuan dan sinkronisasi akun keluarga belum aktif sampai Firebase Authentication dan aturan database dikonfigurasi.",
+                            color = Navy, modifier = Modifier.padding(16.dp), fontSize = 13.sp, lineHeight = 19.sp
+                        )
                     }
                 }
                 UpdateCard()
-                Spacer(Modifier.weight(1f))
-                Text("Aplikasi ini tidak menyembunyikan dirinya dan tidak menghalangi pemilik perangkat untuk menghapusnya.", color = Color.Gray, fontSize = 11.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "XZORA Kids tetap terlihat dan pemilik perangkat dapat menghapus aplikasi kapan saja.",
+                    color = Color.Gray, fontSize = 11.sp, lineHeight = 16.sp
+                )
             }
         }
     }
