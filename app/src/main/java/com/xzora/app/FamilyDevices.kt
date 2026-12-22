@@ -80,8 +80,8 @@ internal fun ControlFamilyPanel(onDeviceSelected: (String) -> Unit) {
                             id = id,
                             name = child.child("deviceName").getValue(String::class.java) ?: "Perangkat Android",
                             model = child.child("model").getValue(String::class.java) ?: "",
-                            battery = (child.child("battery").getValue(Long::class.java) ?: -1L).toInt(),
-                            online = child.child("online").getValue(Boolean::class.java) ?: false
+                            battery = (child.child("battery").getValue(Long::class.javaObjectType) ?: -1L).toInt(),
+                            online = child.child("online").getValue(Boolean::class.javaObjectType) ?: false
                         )
                     }
                 }
