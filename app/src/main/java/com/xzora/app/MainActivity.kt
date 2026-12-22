@@ -82,15 +82,7 @@ private fun XzoraControl() {
                     IconButton(onClick = { panel = Panel.SETTINGS }, modifier = Modifier.size(34.dp).background(Color.White).border(BorderStroke(2.dp, Black))) { Icon(Icons.Filled.MoreVert, contentDescription = "Pengaturan", tint = Black) }
                 }
 
-                Column(Modifier.fillMaxWidth().background(Color.White).border(BorderStroke(2.dp, Black)).padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Icon(Icons.Filled.Devices, contentDescription = null, tint = Black, modifier = Modifier.size(15.dp)); Text("STATUS PERANGKAT", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
-                    Text("Perangkat belum terhubung", color = Black, fontSize = 11.sp)
-                    Text("BATERAI  --", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Box(Modifier.fillMaxWidth().height(9.dp).border(BorderStroke(1.dp, Black)).padding(1.dp)) {
-                        Box(Modifier.fillMaxWidth(0.02f).fillMaxHeight().background(Green))
-                    }
-                    Text("!  Instal XZORA Kids dan setujui koneksi perangkat untuk memulai.", color = Color(0xFFD52C57), fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                }
+                ControlFamilyPanel(onDeviceSelected = { selectedDevice = it })
 
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Icon(Icons.Filled.Apps, contentDescription = null, tint = Black, modifier = Modifier.size(15.dp)); Text("PILIH MENU", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Black) }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
