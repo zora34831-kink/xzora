@@ -12,6 +12,17 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FlashlightOn
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Devices
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,19 +71,19 @@ private fun XzoraControl() {
     MaterialTheme(colorScheme = lightColorScheme(primary = Yellow, background = Paper, surface = Paper)) {
         Surface(Modifier.fillMaxSize(), color = Paper) {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    RetroButton("←", Modifier.size(34.dp), onClick = {}) 
+                    IconButton(onClick = {}, modifier = Modifier.size(34.dp).background(Color.White).border(BorderStroke(2.dp, Black))) { Icon(Icons.Filled.ArrowBack, contentDescription = "Kembali", tint = Black) } 
                     Box(Modifier.weight(1f).height(36.dp).background(Yellow).border(BorderStroke(2.dp, Black)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                         Text(selectedDevice, color = Black, fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
                     }
-                    RetroButton("⋮", Modifier.size(34.dp), onClick = { panel = Panel.SETTINGS })
+                    IconButton(onClick = { panel = Panel.SETTINGS }, modifier = Modifier.size(34.dp).background(Color.White).border(BorderStroke(2.dp, Black))) { Icon(Icons.Filled.MoreVert, contentDescription = "Pengaturan", tint = Black) }
                 }
 
                 Column(Modifier.fillMaxWidth().background(Color.White).border(BorderStroke(2.dp, Black)).padding(9.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text("▣  STATUS PERANGKAT", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Icon(Icons.Filled.Devices, contentDescription = null, tint = Black, modifier = Modifier.size(15.dp)); Text("STATUS PERANGKAT", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
                     Text("Perangkat belum terhubung", color = Black, fontSize = 11.sp)
                     Text("BATERAI  --", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Box(Modifier.fillMaxWidth().height(9.dp).border(BorderStroke(1.dp, Black)).padding(1.dp)) {
@@ -81,19 +92,19 @@ private fun XzoraControl() {
                     Text("!  Instal XZORA Kids dan setujui koneksi perangkat untuk memulai.", color = Color(0xFFD52C57), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                 }
 
-                Text("▦  PILIH MENU", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Black)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Icon(Icons.Filled.Apps, contentDescription = null, tint = Black, modifier = Modifier.size(15.dp)); Text("PILIH MENU", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Black) }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MenuTile("♜", "SENTER", Yellow, Modifier.weight(1f)) { panel = Panel.FLASH }
-                    MenuTile("♙", "LOCK LAYAR", Pink, Modifier.weight(1f)) { panel = Panel.SCREEN }
+                    MenuTile(Icons.Filled.FlashlightOn, "SENTER", Yellow, Modifier.weight(1f)) { panel = Panel.FLASH }
+                    MenuTile(Icons.Filled.Lock, "LOCK LAYAR", Pink, Modifier.weight(1f)) { panel = Panel.SCREEN }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MenuTile("▦", "LOCK APP", BlueTile, Modifier.weight(1f)) { panel = Panel.APPS }
-                    MenuTile("◇", "LOCK V2 (BETA)", Green, Modifier.weight(1f)) { panel = Panel.LOCK_V2 }
+                    MenuTile(Icons.Filled.Apps, "LOCK APP", BlueTile, Modifier.weight(1f)) { panel = Panel.APPS }
+                    MenuTile(Icons.Filled.Diamond, "LOCK V2 (BETA)", Green, Modifier.weight(1f)) { panel = Panel.LOCK_V2 }
                 }
-                MenuTile("▣", "KAMERA", Orange, Modifier.fillMaxWidth()) { panel = Panel.CAMERA }
+                MenuTile(Icons.Filled.CameraAlt, "KAMERA", Orange, Modifier.fillMaxWidth()) { panel = Panel.CAMERA }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MenuTile("▤", "AKTIVITAS", Color(0xFFE7E0D5), Modifier.weight(1f)) { panel = Panel.ACTIVITY }
-                    MenuTile("⚙", "PENGATURAN", Color(0xFFE7E0D5), Modifier.weight(1f)) { panel = Panel.SETTINGS }
+                    MenuTile(Icons.Filled.History, "AKTIVITAS", Color(0xFFE7E0D5), Modifier.weight(1f)) { panel = Panel.ACTIVITY }
+                    MenuTile(Icons.Filled.Settings, "PENGATURAN", Color(0xFFE7E0D5), Modifier.weight(1f)) { panel = Panel.SETTINGS }
                 }
                 Spacer(Modifier.height(10.dp))
                 Text("XZORA CONTROL", color = Muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -166,13 +177,13 @@ private fun RetroButton(label: String, modifier: Modifier = Modifier, onClick: (
 }
 
 @Composable
-private fun MenuTile(icon: String, label: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun MenuTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
         modifier.height(48.dp).background(color).border(BorderStroke(2.dp, Black)).clickable(onClick = onClick).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        Text(icon, color = Black, fontSize = 16.sp, fontWeight = FontWeight.Black)
+        Icon(icon, contentDescription = label, tint = Black, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(7.dp))
         Text(label, color = Black, fontSize = 9.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
     }
