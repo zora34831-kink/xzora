@@ -18,7 +18,7 @@ android {
       (versionParts.getOrNull(1)?.toIntOrNull() ?: 0) * 1000 +
       (versionParts.getOrNull(2)?.toIntOrNull() ?: 0)
   versionCode = baseVersionCode + buildNumber * 1000
-  versionName = appVersion
+  versionName = appVersion.replace("-alpha", " Alpha")
   buildConfigField("long", "BUILD_NUMBER", "${buildNumber}L")
  }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
