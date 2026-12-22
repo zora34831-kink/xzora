@@ -75,7 +75,7 @@ private fun XzoraControl() {
                     Text("▣  STATUS PERANGKAT", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                     Text("Perangkat belum terhubung", color = Black, fontSize = 11.sp)
                     Text("BATERAI  --", color = Black, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                    Box(Modifier.fillMaxWidth().height(9.dp).borderRetro().padding(1.dp)) {
+                    Box(Modifier.fillMaxWidth().height(9.dp).border(BorderStroke(1.dp, Black)).padding(1.dp)) {
                         Box(Modifier.fillMaxWidth(0.02f).fillMaxHeight().background(Green))
                     }
                     Text("!  Instal XZORA Kids dan setujui koneksi perangkat untuk memulai.", color = Color(0xFFD52C57), fontSize = 9.sp, fontWeight = FontWeight.Bold)
